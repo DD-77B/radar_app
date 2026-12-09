@@ -1,0 +1,40 @@
+name: Build Radar APK
+
+on:
+  push:
+    paths:
+      - 'radar-app.zip'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack project
+        run: |
+          rm -rf src && mkdir src
+          unzip -o radar-app.zip -d src
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build APK
+        working-directory: src
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Rename APK
+        run: cp src/app/build/outputs/apk/debug/app-debug.apk RadarAktivov.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RadarAktivov-apk
+          path: RadarAktivov.apk
